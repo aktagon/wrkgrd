@@ -9,6 +9,28 @@ and the tag must be annotated and version-monotonic.
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-08
+
+### Added
+
+- **Test files freeze from the commit that adds them (ADR-029 WRK-221..226,
+  CR-025).** Set `[holdout] pin` once per build. A later commit freezes each
+  test file it adds, such as `cart_test.go`, `tests/cart.rs`, `test_cart.py`,
+  `cart.test.ts` or `Tests/CartTests.swift`. A commit whose message carries
+  the trailer `Holdout: freeze` freezes every file it adds, such as a fixture.
+  `wrkgrd holdout` appends those files to `read_only` and lists each with its
+  commit under `frozen`. Plain `verify` fails a frozen file that differs from
+  its commit. With `[anchor-coverage]` set, it also fails a row ticked since
+  the pin whose test is in no frozen file.
+- **Upgrade note.** A project with `pin` set may fail `verify` after the
+  upgrade: a test file added after the pin and changed since is now frozen at
+  the commit that added it. Move `pin` to the last commit you reviewed.
+
+### Changed
+
+- `wrkgrd holdout --format json` has a new `frozen` key, an empty list when
+  nothing is frozen.
+
 ## [0.9.0] - 2026-11-26
 
 ### Added
