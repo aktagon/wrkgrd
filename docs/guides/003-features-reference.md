@@ -24,7 +24,7 @@ the same list, and `wrkgrd features <name>` for one capability's detail.
 | `anchor-coverage-gate` | yes | Block when a tier=code checklist anchor has no test titled for it — the code-tier brick of the family's provable-done gate. |
 | `stdlib-only-policy` | yes | Warn when a stack's manifest declares a third-party runtime dependency — opt-in stdlib-only policy across rust/go/node/python/ruby/swift (never blocks). |
 | `link-integrity-gate` | yes | Block a built site whose internal link points at a missing file, and warn on a `#fragment` no id matches — over generated HTML, offline. |
-| `holdout-table` | yes | Declare the holdout directory and read-only tests in `[holdout]`; `wrkgrd holdout --format json` prints them for an agent-harness hook, and a `pin` fails verify when a read-only test changes. |
+| `holdout-table` | yes | Declare the holdout directory and read-only tests in `[holdout]`; `wrkgrd holdout --format json` prints them for an agent-harness hook. With a `pin`, verify fails when a read-only test changes, and each test file added after the pin is frozen at the commit that added it. |
 | `bug-regression-tests` | yes | Link each BUG and VULN record to tests named for its id: block a fixed record with no running test, and in CI require an open record's test to fail. |
 | `skip-unchanged` | yes | Skip the stack build/test/lint commands when the code is unchanged since the last green run; the other checks still run. |
 | `requirement-tests` | yes | Link each Implemented requirement to a test named after its four-part key, the document id plus the requirement id, such as `fn adr_033_wrk_150_…` or `TestAdr033Wrk150…`: warn per turn when it has none, and block in CI with `wrkgrd verify --reqs`. |

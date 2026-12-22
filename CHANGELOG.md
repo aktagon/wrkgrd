@@ -9,6 +9,18 @@ and the tag must be annotated and version-monotonic.
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-22
+
+### Added
+
+- **Swift format lint, off by default (CR-027).** `swift-format` runs
+  `swift format lint --strict --recursive .` in a SwiftPM project. A finding
+  gives one warning and never fails the run. It skips when `swift` is not on
+  PATH. Opt in with `[tools.swift-format] enabled = true` in `wrkgrd.toml`.
+  It runs at the top root only, not in a package listed under `roots`. It
+  runs on every turn, a skipped run included. The Claude Stop hook prints no
+  warnings, so read the finding in plain `wrkgrd verify`.
+
 ## [0.10.0] - 2026-12-08
 
 ### Added

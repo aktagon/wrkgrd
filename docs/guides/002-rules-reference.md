@@ -117,7 +117,7 @@ A stack is detected when its marker file exists under the project root.
 | ---- | ---- | ---- | -------- | ------- | ------- | -------- | ---------- | ----------- | ---------- |
 | `stdlib-only-swift` | dependency-policy | advisory | advisory | per-turn-hook | `swift package dump-package` | `swift` | yes | yes |  |
 | `swift-build` | build | correctness | block | pre-commit-hook | `swift build` | `swift` | yes | yes |  |
-| `swift-format` | lint | advisory | advisory | per-turn-hook | `swift format lint --strict --recursive .` | `swift` | yes | no |  |
+| `swift-format` | lint | advisory | advisory | per-turn-hook | `swift format lint --strict --recursive .` | `swift` | no | yes |  |
 | `swift-test` | test | correctness | block | full-verify | `swift test` | `swift` | yes | yes |  |
 
 ## Tools for git
