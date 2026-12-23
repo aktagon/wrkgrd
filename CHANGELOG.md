@@ -9,6 +9,87 @@ and the tag must be annotated and version-monotonic.
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-23
+
+### Added
+
+- **A declared Node version past end of life warns (CR-023).** wrkgrd reads
+  `engines.node` in `package.json`, `.nvmrc` and `.node-version`. It warns when
+  a declared line is past its end-of-life date, or is not an LTS line, on the
+  day of the run. A line whose LTS status has not started yet warns too, with
+  the date it starts. A range is read by the lowest line of each `||`
+  alternative, so `^20 || ^22` is checked for 20 and for 22. The check never
+  fails the run. It runs in plain `wrkgrd verify` and at session start, at the
+  root and in each root listed under `roots`. The dates are data in the binary,
+  copied from the Node.js release schedule, so a run needs no network. Each
+  warning prints the data date, 2026-12-22. A line newer than the data gets one
+  warning that says so. The Claude Stop hook prints no warnings, so read the
+  finding at session start or in plain `wrkgrd verify`.
+- **A dependency that is not on an approved list blocks (CR-024).** The list is
+  `wrkgrd-dependencies.toml` at the project root, with one line per package:
+
+  ```toml
+  [node]
+  "@types/node" = "Types for the Node.js API; used by the compiler only"
+  zod = "Validates API responses; the standard library has no validator"
+  ```
+
+  `wrkgrd verify`, the pre-commit hook and the Claude Stop hook fail when
+  `package.json` declares a package the list does not hold. The check reads
+  `dependencies`, `devDependencies`, `optionalDependencies`, `peerDependencies`
+  and each bundled name declared nowhere else, at the root and in each root
+  listed under `roots`, against the one list at the root. It does not read a
+  workspace member's `package.json` that `roots` does not list. `workspace:` and
+  `file:` packages need no entry. An `npm:` alias, a git spec and a URL spec fail
+  even when the name is listed, because they can install another package under
+  that name. An entry with no reason, a key the list does not define, and a list
+  or a `package.json` that does not parse also fail. Node only. Upgrade note: a
+  project without the file is unaffected.
+- **`wrkgrd dependencies` prints a draft of the list (CR-024).** It prints an
+  entry with an empty reason for every declared dependency. When the file exists,
+  it prints only the entries the file lacks. It never writes a file.
+- **A project with an approved list and no tracked lockfile warns (CR-024).** A
+  lockfile that git tracks in the root of the `package.json`, or in a parent
+  directory up to the project root, counts. The warning never fails the run.
+- **The pre-commit hook checks the staged files (CR-024).** It reads the list and
+  each `package.json` from the git index, so a package that is staged and then
+  removed from the file on disk still fails the commit. A list on disk that is
+  not staged fails too: run `git add` on it. Plain `wrkgrd verify` and the Claude
+  Stop hook read the files on disk.
+- **To let an agent hook deny direct edits of the list**, add it to `[holdout]
+  read_only` in `wrkgrd.toml`, with no `pin`:
+  `read_only = ["wrkgrd-dependencies.toml"]`. Create the file first: while a
+  `read_only` path does not exist, `wrkgrd holdout` exits 2, and a hook that
+  follows it denies every tool call. A script that writes the file is not stopped
+  on your machine.
+- **What the approved list does not stop.** `overrides`, `resolutions`,
+  `pnpm.overrides`, `pnpm.patchedDependencies` and pnpm or Bun catalogs can change
+  what an approved name installs. `file:` and `workspace:` packages need no
+  entry. A `link:`, `portal:` or `catalog:` spec and a bare local path pass when
+  the name is listed. A `package.json` that no root covers, `package.yaml`,
+  `package.json5` and the packages your dependencies install are not read. `git
+  commit --no-verify` skips the hook, and the Stop hook blocks once per turn. The
+  check is off without the list file, and `wrkgrd.toml` can turn it off, so
+  protect that file too. Run plain `wrkgrd verify` in CI on a clean checkout, and
+  review each change to the list, `wrkgrd.toml`, the CI configuration and the hook
+  files: a commit can weaken the check through each. Another `core.hooksPath` in
+  the local git config turns the hook off, and no commit shows it.
+
+### Changed
+
+- **`wrkgrd session start` also reads the roots listed under `roots`
+  (CR-023).** Before, it read the top root only. The dependency cooldown audits
+  (uv, npm, pnpm, Bun, Yarn, Bundler, cargo) and the install-script audits (npm,
+  pnpm, Yarn) now run in each listed root too, each under that root's own
+  `wrkgrd.toml`. A bad `roots` entry prints one line on stderr, and the command
+  audits the top root and exits 0. Each audit that applies in a listed root runs
+  the package manager's version probe, such as `npm --version`, there. An npm
+  project has two such audits, so it adds up to two probes.
+- **A finding from a listed root names that root (CR-023).** The text heading
+  ends with `in targets/typescript`, and the JSON diagnostic has a `root` field.
+  This covers `session start`, `verify` and the Claude hook output, failed
+  builds and tests included. A finding from the top root is unchanged.
+
 ## [0.11.0] - 2026-12-22
 
 ### Added

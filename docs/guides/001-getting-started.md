@@ -43,6 +43,12 @@ Or download the archive for your platform from the
 - `wrkgrd hooks install` — wire the tracked pre-commit hook (see below).
   `--dry-run` prints the plan and writes nothing; `--force` overwrites an
   existing `.githooks/pre-commit`.
+- `wrkgrd dependencies` — print a draft of `wrkgrd-dependencies.toml`, the
+  approved dependency list, with an empty reason for each entry. Writes no file.
+  The list has limits: a script can edit it, `overrides` and `resolutions` can
+  change what an approved name installs, `git commit --no-verify` skips the
+  hook, and `wrkgrd.toml` can turn the check off. `wrkgrd docs` lists them all
+  under "What this does not stop".
 - `wrkgrd docs` — print the canonical guide.
 
 ## Global flags
