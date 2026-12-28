@@ -9,6 +9,30 @@ and the tag must be annotated and version-monotonic.
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-29
+
+### Added
+
+- **An accepted SPEC needs no pin (ADR-029).** A file `docs/specs/*.md` with
+  `status: accepted` is protected in every git repository, with no configuration.
+  `wrkgrd verify` fails when it differs from the version the owner approved: the
+  commit that accepted it, or a later commit whose message names the file in a
+  `Holdout: approved <path>` line. Ticking a "Definition of Done" box is allowed.
+  What was committed before 2026-12-28 16:00 UTC counts as approved.
+- **`wrkgrd holdout --harness claude`** answers a Claude Code PreToolUse call. It
+  asks the owner before an accepted SPEC or a frozen test changes. `wrkgrd docs`
+  has the hook to paste.
+
+### Changed
+
+- A `[holdout]` table without a `pin` now freezes each test file added since the
+  last SPEC was accepted. A table with a `pin` works as before.
+- `wrkgrd verify --commit-msg` checks the staged SPECs and frozen tests.
+  `wrkgrd verify --pre-commit` no longer checks frozen tests, because the commit
+  message can approve them.
+- A shallow clone of a project with an accepted SPEC fails `wrkgrd verify`. Use
+  full history in CI.
+
 ## [0.12.0] - 2026-12-23
 
 ### Added
