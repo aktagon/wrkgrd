@@ -9,6 +9,14 @@ and the tag must be annotated and version-monotonic.
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-29
+
+### Changed
+
+- The questions of `wrkgrd holdout --harness claude` say what a yes does: an edit
+  is asked about again at the commit, and the commit is the final approval. A
+  refusal in a mode that shows no prompt tells the agent what to do.
+
 ## [0.13.0] - 2026-12-29
 
 ### Added
