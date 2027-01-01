@@ -9,6 +9,42 @@ and the tag must be annotated and version-monotonic.
 
 ## [Unreleased]
 
+## [0.14.0] - 2027-01-02
+
+### Added
+
+- **Cloudflare Worker exposure checks (CR-028).** `wrkgrd verify` and the
+  pre-commit hook fail on a Wrangler config that can publish a Worker by accident:
+  no `workers_dev` and no route, `workers_dev = false` without `preview_urls`, or
+  one of these keys in the wrong table. Every Wrangler config in the repository is
+  read. An upgrade can fail the next commit of a project with such a config; set
+  the keys, or turn the checks off with `disable = ["cloudflare"]`.
+- **Secret files stay out of git (CR-029).** `wrkgrd verify` and the pre-commit
+  hook fail while git holds a `.env`, `.envrc` or `.dev.vars` file with any suffix,
+  an SSH private key, `.netrc`, `.git-credentials`, `.p12` or `.pfx`. An env file
+  that ends in `.example`, `.sample` or `.template` passes. To share a file with no
+  secrets, list it in `[secret-scan] allow_paths`.
+- **No public source maps (CR-029).** Plain `wrkgrd verify` fails when the folder
+  Wrangler uploads holds a source map.
+- **Turning protection off asks first (ADR-029).** An edit of `wrkgrd.toml` that
+  stops protecting something asks the owner, and its commit needs the line
+  `Holdout: approved wrkgrd.toml`. A shell write to the file is denied in a project
+  with a `[holdout]` table.
+- **Tests are protected in a repository without a SPEC (ADR-029).** With a
+  `[holdout]` table, a test added on a branch is frozen until the branch is merged.
+  `wrkgrd holdout` says when no test is frozen.
+- **A log of questions (ADR-029).** `wrkgrd holdout` lists the last ten questions
+  the owner was asked about the repository, with the time and the session. It does
+  not hold the answers.
+
+### Changed
+
+- `read_only` paths are compared without a `pin` too. `wrkgrd verify` fails on a
+  change until its commit names the file in a `Holdout: approved <path>` line.
+- Each question and refusal of `wrkgrd holdout --harness claude` names the project
+  and the kind of file. A refused shell write tells the agent to show the owner the
+  change first.
+
 ## [0.13.1] - 2026-12-29
 
 ### Changed

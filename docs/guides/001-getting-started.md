@@ -82,7 +82,8 @@ The `[secret-scan]` table tunes the always-on native staged-secret scan:
   for files of deliberate fake secrets (test fixtures) that would otherwise need
   `--no-verify`. Matching is path-prefix, not glob: an exact path
   (`"src/secrets.rs"`), or a `dir/`-suffixed entry that exempts everything under
-  it (`"tests/"`). Example:
+  it (`"tests/"`). A listed path also passes the secret-file check, so git can
+  hold an `.envrc` with no secrets. Example:
 
   ```toml
   [secret-scan]
